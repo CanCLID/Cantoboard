@@ -75,7 +75,7 @@ enum KeyCapType {
 enum ContextualKey: Equatable, ExpressibleByStringLiteral {
     case symbol
     case extraSymbol
-    case url
+    case padKeyboardType(KeyboardType)
     case character(String)
     
     public init(stringLiteral value: String) {
@@ -285,17 +285,19 @@ indirect enum KeyCap: Equatable, ExpressibleByStringLiteral {
         case .singleQuote: return "′"
         case .doubleQuote: return "″"
         case "（", "「", "『", "〈", "《", "｛", "【", "〔", "〚", "〖", "〘":
+            guard let character else { return nil }
             if #available(iOS 17, *) {
                 // In iOS 17 or above, most characters are automatically kerned.
-                return String(character!)
+                return String(character)
             } else {
-                return String(character!) + "⠀"
+                return String(character) + "⠀"
             }
         case "）", "」", "』", "〉", "》", "｝", "】", "〕", "〛", "〗", "〙":
+            guard let character else { return nil }
             if #available(iOS 17, *) {
-                return String(character!)
+                return String(character)
             } else {
-                return "⠀" + String(character!)
+                return "⠀" + String(character)
             }
         case "［": return "［⠀"
         case "］": return "⠀］"
@@ -347,12 +349,16 @@ indirect enum KeyCap: Equatable, ExpressibleByStringLiteral {
         }
     }
     
-    var buttonLeftHint: String? {
+    var rawButtonHints: KeyCapHints? {
         switch self {
-        case .character(_, let hints, _), .rime(_, let hints, _), .cangjie(_, let hints, _, _): return hints?.leftHint
-        case .toggleInputMode(_, _, _, let hasHint): return hasHint ? SessionState.main.lastCharForm.caption : nil
+        case .character(_, let hints, _), .rime(_, let hints, _), .cangjie(_, let hints, _, _): return hints
+        case .toggleInputMode(_, _, _, let hasHint) where hasHint: return KeyCapHints(leftHint: SessionState.main.lastCharForm.caption)
         default: return nil
         }
+    }
+    
+    var buttonLeftHint: String? {
+        rawButtonHints?.leftHint
     }
     
     var buttonRightHint: String? {
@@ -365,10 +371,7 @@ indirect enum KeyCap: Equatable, ExpressibleByStringLiteral {
     }
     
     var buttonBottomHint: String? {
-        switch self {
-        case .character(_, let hints, _), .rime(_, let hints, _), .cangjie(_, let hints, _, _): return hints?.bottomHint
-        default: return nil
-        }
+        rawButtonHints?.bottomHint
     }
     
     var barHint: String? {
@@ -410,9 +413,9 @@ indirect enum KeyCap: Equatable, ExpressibleByStringLiteral {
         // For debugging
         case .keyboardType(.emojis): return [self, .exportFile("logs", Self.logsPath), .exportFile("user", Self.userDataPath), .exportFile("rime", Self.tmpPath), .exit]
         case .toggleInputMode(_, _, _, _): return [KeyCap.getToggleCharForm(), self.withoutHints]
-        case .character(_, _, let keyCaps) where keyCaps != nil: return keyCaps!
-        case .cangjie(_, _, let keyCaps, _) where keyCaps != nil: return keyCaps!
-        case .rime(_, _, let keyCaps) where keyCaps != nil: return keyCaps!
+        case .character(_, _, let keyCaps?): return keyCaps
+        case .cangjie(_, _, let keyCaps?, _): return keyCaps
+        case .rime(_, _, let keyCaps?): return keyCaps
         // 123 1st row
         case "1": return ["1", "一", "壹", "１", "①", "⑴", "⒈", "❶", "㊀", "㈠"]
         case "2": return ["貳", "2", "二", "２", "②", "⑵", "⒉", "❷", "㊁", "㈡"]
@@ -538,6 +541,9 @@ indirect enum KeyCap: Equatable, ExpressibleByStringLiteral {
         case .character(",", KeyCapHints(rightHint: "符"), _): return "." // Contextual sym key in English mode
         case .character("，", KeyCapHints(rightHint: "符"), _): return "。" // Contextual sym key in Chinese mode
         case .character(".", KeyCapHints(rightHint: "/"), _): return nil // Contextual sym key in url mode
+        case .character(".com", nil, _?): return "." + SessionState.main.localDomain // Contextual sym key in url mode in iPad
+        case .rime(.delimiter, KeyCapHints(rightHint: ".com"), _?): return ".com" // Contextual sym key when composing in url mode in iPad
+        case .rime(.delimiter, _?, let keyCaps?): return keyCaps.lazy.compactMap(\.character).first?.map(String.init) // Contextual sym key when composing
         case .toggleInputMode(_, _, _, _): return KeyCap.getToggleCharForm().buttonText
         default: return self.buttonText
         }
@@ -695,8 +701,8 @@ let FrameworkBundle = Bundle(for: KeyView.self)
 class ButtonImage {
     private static func imageAssets(_ key: String) -> UIImage {
         let config = UIImage.SymbolConfiguration(weight: .light)
-        let image = UIImage(systemName: key) ?? UIImage(named: key, in: Bundle(for: ButtonImage.self), with: nil)!
-        return image.applyingSymbolConfiguration(config)!
+        let image = UIImage(systemName: key) ?? UIImage(named: key, in: Bundle(for: ButtonImage.self), with: nil) ?? UIImage()
+        return image.applyingSymbolConfiguration(config) ?? image
     }
     
     static let globe = imageAssets("globe")
@@ -723,7 +729,7 @@ class ButtonImage {
 
 class ButtonColor {
     private static func colorAssets(_ key: String) -> UIColor {
-        UIColor(named: key, in: FrameworkBundle, compatibleWith: nil)!
+        UIColor(named: key, in: FrameworkBundle, compatibleWith: nil) ?? .clear
     }
     
     // Legacy theme (below iOS 26) background colors

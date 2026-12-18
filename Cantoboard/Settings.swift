@@ -197,6 +197,10 @@ extension Settings {
                    LocalizedStrings.mixedMode_description, "Guide1-2"),
             isPad ? nil : Switch(LocalizedStrings.longPressSymbolKeys, \.isLongPressSymbolKeysEnabled,
                                  LocalizedStrings.longPressSymbolKeys_description),
+            Switch(LocalizedStrings.smartFullStop, \.isSmartFullStopEnabled,
+                   LocalizedStrings.smartFullStop_description, "Guide8-1"),
+            Switch(LocalizedStrings.smartQuote, \.isSmartQuoteEnabled,
+                   LocalizedStrings.smartQuote_description),
             Switch(LocalizedStrings.audioFeedback, \.isAudioFeedbackEnabled),
             isPad ? nil : Switch(LocalizedStrings.tapHapticFeedback, \.isTapHapticFeedbackEnabled),
             Segment(LocalizedStrings.candidateFontSize, \.candidateFontSize, [
@@ -243,8 +247,6 @@ extension Settings {
             Section(
                 LocalizedStrings.mixedInputSettings,
                 [
-                    Switch(LocalizedStrings.smartSpace, \.isSmartEnglishSpaceEnabled,
-                           LocalizedStrings.smartSpace_description),
                     Segment(LocalizedStrings.smartSymbolShapeDefault, \.smartSymbolShapeDefault, [
                             LocalizedStrings.smartSymbolShapeDefault_half: .half,
                             LocalizedStrings.smartSymbolShapeDefault_full: .full,
