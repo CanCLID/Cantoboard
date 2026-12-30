@@ -10,6 +10,12 @@ Cantoboard 專為廣東話用家設計，支援多種輸入法，界面貼近 iO
 
 <div align="center"><a href="https://apple.co/4n0GjWw"><img width="256" height="256" alt="App Store 下載 QR Code" src="https://github.com/user-attachments/assets/bf85909d-d89a-48a8-8e72-11efb6d147d2" /></a></div>
 
+> [!NOTE]
+>
+> 廣東話、粵拼學習者請改為使用[「TypeDuck」粵拼輸入法](https://apple.co/4gq680N)，設有多語言翻譯提示，內置專屬辭典同獨家鍵盤佈局，打字前所未有咁直觀！
+>
+> Cantonese or Jyutping romanisation learners: we recommend switching to [TypeDuck](https://apple.co/4gq680N) – a Cantonese input method with multilingual translation prompts, a built-in curated dictionary and exclusive keyboard layouts. Typing has never been more intuitive!
+
 ## 預覽
 
 <div align="center">
