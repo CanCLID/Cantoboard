@@ -335,6 +335,9 @@ class CandidatePaneView: UIControl {
         
         let collectionView = CandidateCollectionView(frame :.zero, collectionViewLayout: collectionViewLayout)
         collectionView.translatesAutoresizingMaskIntoConstraints = false
+        if #available(iOS 26.0, *) {
+            collectionView.topEdgeEffect.isHidden = true
+        }
         collectionView.backgroundColor = .clear
         collectionView.dataSource = self
         collectionView.delegate = self
